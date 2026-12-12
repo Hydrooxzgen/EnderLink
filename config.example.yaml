@@ -1,0 +1,105 @@
+# EnderLink 配置文件模板
+# 首次运行 main.py 时若缺少 config.yaml 会自动从本文件复制生成
+
+mc:
+  # Minecraft 版本模式:
+  #   "be" -> 基岩版 (Minecraft Bedrock Edition)，通过本地 WebSocket 服务端等待游戏 /connect 接入
+  #   "je" -> Java 版 (Minecraft Java Edition)，通过 mineflayer 假人进入服务器监听聊天
+  mode: "be"
+
+  be:
+    # WebSocket 监听地址与端口（游戏内使用 /connect <IP>:<port> 连接）
+    host: "0.0.0.0"
+    port: 8800
+    # 发送消息到游戏内使用的命令模式:
+    #   "me"      -> 使用 /me 发送（无需 OP 权限，兼容性最好）
+    #   "tellraw" -> 使用 /tellraw @a 发送（需 OP 权限，格式更干净）
+    send_mode: "me"
+    # MCBE 客户端建立连接后等待内部握手完成的延迟（秒）
+    handshake_delay: 1.0
+    # 执行命令（如 /list）的响应超时时间（秒）
+    command_timeout: 10.0
+    # 客户端连接成功时是否在游戏内播报提示
+    notify_on_connect: true
+    # 连接提示中显示的服务端名称
+    server_name: "EnderLink"
+
+  je:
+    # 目标 MCJE 服务器地址与端口
+    host: "127.0.0.1"
+    port: 25565
+    # 机器人玩家用户名
+    username: "EnderLinkBot"
+    # 验证方式: "offline"（离线/盗版服）或 "microsoft"（正版验证）
+    auth: "offline"
+    # 指定协议版本号（如 "1.20.4"），留空则自动探测服务器版本
+    version: ""
+    # 断线后自动重连间隔（秒）
+    reconnect_delay: 5.0
+    # 查询在线玩家列表时是否排除机器人自身
+    exclude_self_from_list: true
+    # 若 je_bot/node_modules 缺失，是否自动执行 npm install
+    auto_install: false
+    # Node.js 可执行文件路径
+    node_path: "node"
+
+qq:
+  # QQ 机器人适配器类型:
+  #   "official"   -> 腾讯 QQ 官方机器人 API（默认，支持群 @ 与好友私聊）
+  #   "onebot_v11" -> OneBot v11 协议（兼容 NapCat / Lagrange / LLOneBot）
+  adapter: "official"
+
+  onebot_v11:
+    # 连接模式:
+    #   "reverse_ws" -> EnderLink 作为反向 WS 服务端，等待 NapCat/Lagrange 连入
+    #   "forward_ws" -> EnderLink 作为正向 WS 客户端，主动连接 NapCat/Lagrange
+    mode: "reverse_ws"
+    # 反向 WS 监听地址、端口与路径
+    host: "0.0.0.0"
+    port: 8080
+    path: "/onebot/v11/ws"
+    # 正向 WS 连接地址（仅 mode: "forward_ws" 时生效）
+    ws_url: "ws://127.0.0.1:3001"
+    # 访问令牌（若 OneBot 端配置了 Token，请保持一致）
+    access_token: ""
+    # 允许互通的 QQ 群号列表（为空则接收所有群消息，但不建议生产留空）
+    group_ids:
+      - 123456789
+    # 允许互通的 QQ 好友私聊账号列表（为空且 group_ids 非空时仅启用群聊；两者均为空则放行所有私聊）
+    user_ids: []
+    # 正向 WS 断线重连间隔（秒）
+    reconnect_delay: 5.0
+
+  official:
+    # QQ 开放平台机器人 AppID 与 AppSecret
+    app_id: ""
+    app_secret: ""
+    # 是否启用沙箱环境
+    sandbox: false
+    # 允许互通的群 openid 列表（留空则自动放行并在日志打印收到的 group_openid）
+    group_openids: []
+    # 允许互通的私聊用户 openid 列表（留空则自动放行并在日志打印收到的 user_openid）
+    user_openids: []
+    # 订阅事件 intents（默认 1 << 25 = 33554432，对应群/C2C @消息事件）
+    intents: 33554432
+    # 被动回复上下文有效期（秒，官方限制通常为 5 分钟内，默认 280 秒）
+    passive_reply_ttl: 280
+
+bridge:
+  # 消息转发格式模板（可用变量: {sender}, {message}）
+  mc_to_qq_format: "[MC] <{sender}> {message}"
+  qq_to_mc_format: "[QQ] <{sender}> {message}"
+  # QQ 群内触发查询指令的前缀（支持 #list / #status / #help）
+  command_prefix: "#"
+  # 忽略转发的消息前缀列表（如 ["/", "!"] 可避免把游戏内指令或特定前缀转到另一侧）
+  ignore_prefixes: []
+  # 单条转发消息最大字符数（超出将截断）
+  max_message_length: 500
+  # 防回环指纹缓存有效期（秒）
+  echo_guard_ttl: 10.0
+
+logging:
+  # 日志级别: DEBUG / INFO / WARNING / ERROR
+  level: "INFO"
+  # 日志文件路径（留空则仅输出到控制台）
+  file: "logs/enderlink.log"

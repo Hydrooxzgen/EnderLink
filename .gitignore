@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# EnderLink local files
+config.yaml
+logs/
+je_bot/node_modules/
+

@@ -1,0 +1,10 @@
+{
+  "name": "enderlink-je-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mineflayer subprocess worker for EnderLink MCJE bridge",
+  "main": "bot.js",
+  "dependencies": {
+    "mineflayer": "^4.25.0"
+  }
+}
