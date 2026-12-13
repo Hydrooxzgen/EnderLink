@@ -228,19 +228,41 @@ qq:
 bridge:
   mc_to_qq_format: "[MC] <{sender}> {message}"
   qq_to_mc_format: "[QQ] <{sender}> {message}"
+  system_prefix: "[系统]"
   command_prefix: "#"
   ignore_prefixes: []        # 例如 ["/"] 可避免把游戏指令开头消息转到 QQ
   max_message_length: 500
   echo_guard_ttl: 10.0
 ```
 
-在 QQ 群内发送以下指令（若使用官方机器人，需 `@机器人 #list`）：
+**控制台直接广播**：在交互式终端启动 `python main.py` 后，可直接在命令行输入消息并按回车，程序会自动附带 `[系统]` 前缀同时发送到 MC 与已配置的 QQ 群/私聊（输入 `exit` 或 `quit` 可退出）。
+
+在 QQ 群内或私聊中发送以下指令（若使用官方机器人群聊，需 `@机器人 #list`）：
 
 | 指令 | 说明 |
 | --- | --- |
 | `#list` | 查询当前 MC 服务器在线人数与玩家列表 |
 | `#status` | 查看 EnderLink 运行时长、MC/QQ 连接状态及消息转发统计 |
+| `#nick <昵称>` | 绑定/修改你在游戏中的显示昵称（持久化到 `nicknames.json`，发送 `#nick reset` 可清除） |
 | `#help` | 显示内置指令帮助 |
+
+---
+
+## 网页图形设置界面 (WebUI)
+
+启动 `python main.py` 后，默认会同时开启本地 HTML 控制面板：
+
+- 访问地址：`http://127.0.0.1:8880`
+- 支持在浏览器中查看 MC / QQ 连接状态、转发统计、发送 `[系统]` 广播，以及可视化的修改并保存全部 `config.yaml` 参数（点击 **保存并立即生效** 可直接热重载桥接服务）。
+- 可在 `config.yaml` 的 `webui` 节点关闭或修改端口：
+
+```yaml
+webui:
+  enabled: true
+  host: "127.0.0.1"
+  port: 8880
+  open_browser: false
+```
 
 ---
 

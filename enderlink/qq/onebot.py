@@ -16,6 +16,7 @@ from websockets.exceptions import WebSocketException
 from websockets.protocol import State
 
 from enderlink.config import OneBotConfig
+from enderlink.logger import get_quiet_ws_logger
 from enderlink.models import AdapterStatus, ChatMessage
 from enderlink.qq.base import BaseQQAdapter
 from enderlink.qq.cq_parser import parse_onebot_message
@@ -46,6 +47,7 @@ class OneBotV11Adapter(BaseQQAdapter):
                 self._handle_reverse_ws,
                 self.config.host,
                 self.config.port,
+                logger=get_quiet_ws_logger(),
             )
             sockets = self._server.sockets
             self.bound_port = sockets[0].getsockname()[1] if sockets else self.config.port

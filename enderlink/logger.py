@@ -45,4 +45,18 @@ def setup_logging(level: str = "INFO", log_file: str | None = None) -> logging.L
         file_handler.setFormatter(formatter)
         root.addHandler(file_handler)
 
+    ws_server_logger = logging.getLogger("websockets.server")
+    ws_server_logger.setLevel(logging.CRITICAL)
+    ws_server_logger.propagate = False
+
     return root
+
+
+def get_quiet_ws_logger() -> logging.Logger:
+    """Return a silent logger for websockets servers to suppress handshake noise."""
+    ws_logger = logging.getLogger("enderlink.ws.quiet")
+    ws_logger.setLevel(logging.CRITICAL)
+    ws_logger.propagate = False
+    if not ws_logger.handlers:
+        ws_logger.addHandler(logging.NullHandler())
+    return ws_logger

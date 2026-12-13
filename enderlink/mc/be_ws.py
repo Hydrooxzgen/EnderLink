@@ -15,6 +15,7 @@ from websockets.exceptions import WebSocketException
 from websockets.protocol import State
 
 from enderlink.config import BEConfig
+from enderlink.logger import get_quiet_ws_logger
 from enderlink.mc.base import BaseMCAdapter
 from enderlink.models import AdapterStatus, ChatMessage, PlayerListResult
 
@@ -191,22 +192,26 @@ class BEClientConnection:
                 else:
                     await self.send_command(cmd)
         else:
-            for chunk in split_by_bytes(clean, 420):
-                await self.send_command(f"me {chunk}")
+            # Prefix with §r so leading '[' / '{' / '@' does not trigger MCBE /me syntax errors
+            for chunk in split_by_bytes(clean, 417):
+                safe_chunk = chunk if chunk.startswith("§") else f"§r{chunk}"
+                await self.send_command(f"me {safe_chunk}")
 
     @staticmethod
     def _build_tellraw_command(text: str) -> str:
         payload = json.dumps({"rawtext": [{"text": text}]}, ensure_ascii=False, separators=(",", ":"))
         return f"tellraw @a {payload}"
 
-    def resolve_command_response(self, data: dict[str, Any]) -> None:
-        """Resolve pending Future for a commandResponse packet."""
+    def resolve_command_response(self, data: dict[str, Any]) -> bool:
+        """Resolve pending Future for a commandResponse packet. Returns True if matched."""
         req_id = data.get("header", {}).get("requestId")
         if not req_id:
-            return
+            return False
         fut = self._command_futures.get(req_id)
         if fut is not None and not fut.done():
             fut.set_result(data)
+            return True
+        return False
 
     def cancel_pending(self) -> None:
         """Cancel all pending command futures on disconnect."""
@@ -234,6 +239,7 @@ class MCBEAdapter(BaseMCAdapter):
             self._handle_connection,
             self.config.host,
             self.config.port,
+            logger=get_quiet_ws_logger(),
         )
         sockets = self._server.sockets
         if sockets:
@@ -335,7 +341,15 @@ class MCBEAdapter(BaseMCAdapter):
                 purpose = header.get("messagePurpose")
 
                 if purpose == "commandResponse":
-                    conn.resolve_command_response(data)
+                    if not conn.resolve_command_response(data):
+                        body = data.get("body") or {}
+                        status_code = body.get("statusCode", 0)
+                        if status_code:
+                            logger.warning(
+                                "MCBE 命令执行失败 (statusCode=%s): %s",
+                                status_code,
+                                body.get("statusMessage") or data,
+                            )
                 elif purpose == "event" and conn.initialized:
                     event_name = header.get("eventName")
                     if event_name == "PlayerMessage":

@@ -250,7 +250,8 @@ class OfficialQQAdapter(BaseQQAdapter):
                 return
 
             author = payload.get("author") or {}
-            member_openid = str(author.get("member_openid") or "QQ用户")
+            raw_member = author.get("member_openid")
+            member_openid = str(raw_member or "QQ用户")
             sender_label = member_openid[:12]
 
             await self._emit_message(
@@ -260,6 +261,7 @@ class OfficialQQAdapter(BaseQQAdapter):
                     content=content,
                     chat_type="group",
                     group_id=group_openid,
+                    user_id=str(raw_member) if raw_member else None,
                     raw=payload,
                 )
             )

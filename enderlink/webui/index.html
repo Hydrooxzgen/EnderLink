@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>EnderLink 控制面板与设置</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #111827;
+      --text-muted: #5f6368;
+      --border: #d1d5db;
+      --brand-light: #2563eb;
+      --brand-dark: #60a5fa;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #0b1220;
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #d93025;
+      --err-bg: #fce8e6;
+      --scrollbar-track: #e5e7eb;
+      --scrollbar-thumb: #6b7280;
+
+      @media (prefers-color-scheme: dark) {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-alt: #162032;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: #4ade80;
+        --ok-bg: #14532d;
+        --warn: #fbbf24;
+        --warn-bg: #451a03;
+        --err: #f87171;
+        --err-bg: #450a0a;
+        --scrollbar-track: #1e293b;
+        --scrollbar-thumb: #64748b;
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(#f4f6f9, #0f172a);
+        --surface: light-dark(#ffffff, #1e293b);
+        --surface-alt: light-dark(#f8fafc, #162032);
+        --text: light-dark(#111827, #f1f5f9);
+        --text-muted: light-dark(#5f6368, #94a3b8);
+        --border: light-dark(#d1d5db, #334155);
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(#15803d, #4ade80);
+        --ok-bg: light-dark(#dcfce7, #14532d);
+        --warn: light-dark(#b45309, #fbbf24);
+        --warn-bg: light-dark(#fef3c7, #451a03);
+        --err: light-dark(#d93025, #f87171);
+        --err-bg: light-dark(#fce8e6, #450a0a);
+        --scrollbar-track: light-dark(#e5e7eb, #1e293b);
+        --scrollbar-thumb: light-dark(#6b7280, #64748b);
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .stat-detail {
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-ok {
+      color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .badge-warn {
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.12rem;
+    }
+
+    .card-desc {
+      margin: 0 0 1rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .broadcast-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .broadcast-row input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.95rem 1.15rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .hint {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.52rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      padding-top: 0.35rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      position: relative;
+    }
+
+    /* Validation after user interaction only */
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--err);
+      background-color: var(--err-bg);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--err);
+      font-size: 0.82rem;
+      margin-top: 0.25rem;
+    }
+
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    :is(input, select, textarea):user-valid {
+      border-color: var(--ok);
+    }
+
+    .subsection {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .subsection h3 {
+      margin: 0 0 0.75rem;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(0.96);
+    }
+
+    button.primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: var(--brand);
+    }
+
+    button.small {
+      padding: 0.48rem 0.72rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .actions-bar {
+      position: sticky;
+      bottom: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .actions-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .toast {
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .toast.ok { color: var(--ok); }
+    .toast.err { color: var(--err); }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Fallback checkbox styling for browsers without accent-color */
+    @supports not (accent-color: var(--brand)) {
+      .checkbox-label input[type="checkbox"] {
+        position: absolute !important;
+        clip-path: inset(50%) !important;
+        overflow: hidden !important;
+        width: 1px !important;
+        height: 1px !important;
+      }
+      .checkbox-label span {
+        position: relative;
+        padding-left: 1.7rem;
+      }
+      .checkbox-label span::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 1.1rem;
+        height: 1.1rem;
+        border: 2px solid var(--border);
+        border-radius: 4px;
+        background: var(--surface);
+      }
+      .checkbox-label input[type="checkbox"]:checked + span::before {
+        background: var(--brand);
+        border-color: var(--brand);
+      }
+      .checkbox-label input[type="checkbox"]:checked + span::after {
+        content: "✓";
+        position: absolute;
+        left: 0.22rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--brand-text);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>EnderLink 控制面板</h1>
+        <p class="subtitle">Minecraft (BE / JE) ↔ QQ 双向互通配置与状态监控</p>
+      </div>
+      <button type="button" id="refresh-status-btn">刷新状态</button>
+    </header>
+
+    <section class="status-grid" aria-label="运行状态">
+      <div class="stat-card">
+        <div class="stat-label">Minecraft 端</div>
+        <div class="stat-value">
+          <span id="mc-badge" class="badge badge-warn">未连接</span>
+          <span id="mc-name">-</span>
+        </div>
+        <div class="stat-detail" id="mc-detail">等待状态加载...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">QQ 端</div>
+        <div class="stat-value">
+          <span id="qq-badge" class="badge badge-warn">未连接</span>
+          <span id="qq-name">-</span>
+        </div>
+        <div class="stat-detail" id="qq-detail">等待状态加载...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">运行时长</div>
+        <div class="stat-value" id="uptime-val">0h 0m 0s</div>
+        <div class="stat-detail">热重载后将重置计时</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">转发消息统计</div>
+        <div class="stat-value" id="counts-val">MC→QQ: 0 | QQ→MC: 0</div>
+        <div class="stat-detail">含系统广播不含计数</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="系统广播">
+      <h2>快捷系统广播</h2>
+      <p class="card-desc">直接向 MC 与已连接的 QQ 群/私聊发送消息（自动附带系统前缀）</p>
+      <div class="broadcast-row">
+        <input type="text" id="broadcast-input" placeholder="输入要广播的系统消息..." aria-label="系统广播内容">
+        <button type="button" class="primary" id="broadcast-btn">发送广播</button>
+      </div>
+      <div id="broadcast-status" class="toast" role="status" aria-live="polite" style="margin-top:0.5rem"></div>
+    </section>
+
+    <form id="settings-form" novalidate>
+      <section class="card">
+        <h2>Minecraft 端设置</h2>
+        <p class="card-desc">选择基岩版 WebSocket 模式或 Java 版 Mineflayer 机器人模式</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mc_mode">Minecraft 版本模式</label>
+            <span id="mc_mode-hint" class="hint">BE 使用 /connect 接入；JE 使用假人进服</span>
+            <select id="mc_mode" aria-describedby="mc_mode-hint">
+              <option value="be">基岩版 (MCBE - WebSocket)</option>
+              <option value="je">Java 版 (MCJE - 机器人玩家)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="mc-be-section" class="subsection">
+          <h3>MCBE (WebSocket 服务端)</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="mc_be_host">监听地址</label>
+              <span id="mc_be_host-hint" class="hint">默认 0.0.0.0 监听全部网卡</span>
+              <input type="text" id="mc_be_host" required aria-describedby="mc_be_host-hint" data-error="mc_be_host-err">
+              <div id="mc_be_host-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入有效的监听地址。</div>
+            </div>
+            <div class="field">
+              <label for="mc_be_port">监听端口</label>
+              <span id="mc_be_port-hint" class="hint">游戏内执行 /connect IP:端口 连接 (1~65535)</span>
+              <input type="number" id="mc_be_port" required min="1" max="65535" aria-describedby="mc_be_port-hint" data-error="mc_be_port-err">
+              <div id="mc_be_port-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 端口必须在 1 到 65535 之间。</div>
+            </div>
+            <div class="field">
+              <label for="mc_be_send_mode">发送命令模式</label>
+              <span id="mc_be_send_mode-hint" class="hint">me 无需 OP；tellraw 需 OP 权限</span>
+              <select id="mc_be_send_mode" aria-describedby="mc_be_send_mode-hint">
+                <option value="me">/me（无需 OP）</option>
+                <option value="tellraw">/tellraw（需 OP）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mc_be_server_name">提示服务端名称</label>
+              <span id="mc_be_server_name-hint" class="hint">连接成功提示中的名称</span>
+              <input type="text" id="mc_be_server_name" aria-describedby="mc_be_server_name-hint">
+            </div>
+            <div class="field">
+              <label for="mc_be_handshake_delay">握手延迟 (秒)</label>
+              <span id="mc_be_handshake_delay-hint" class="hint">MCBE 连接后等待内部握手的秒数</span>
+              <input type="number" id="mc_be_handshake_delay" step="0.1" min="0" required aria-describedby="mc_be_handshake_delay-hint" data-error="mc_be_handshake_delay-err">
+              <div id="mc_be_handshake_delay-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入大于或等于 0 的数字。</div>
+            </div>
+            <div class="field">
+              <label for="mc_be_command_timeout">命令超时 (秒)</label>
+              <span id="mc_be_command_timeout-hint" class="hint">执行 /list 等命令的超时时间</span>
+              <input type="number" id="mc_be_command_timeout" step="0.5" min="1" required aria-describedby="mc_be_command_timeout-hint" data-error="mc_be_command_timeout-err">
+              <div id="mc_be_command_timeout-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 超时时间需大于或等于 1 秒。</div>
+            </div>
+            <div class="field checkbox-row">
+              <label class="checkbox-label" for="mc_be_notify_on_connect">
+                <input type="checkbox" id="mc_be_notify_on_connect">
+                <span>连接成功时在游戏内播报提示</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="mc-je-section" class="subsection hidden">
+          <h3>MCJE (Mineflayer 机器人)</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="mc_je_host">服务器地址</label>
+              <span id="mc_je_host-hint" class="hint">目标 Java 版服务器 IP 或域名</span>
+              <input type="text" id="mc_je_host" required aria-describedby="mc_je_host-hint" data-error="mc_je_host-err">
+              <div id="mc_je_host-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入服务器地址。</div>
+            </div>
+            <div class="field">
+              <label for="mc_je_port">服务器端口</label>
+              <span id="mc_je_port-hint" class="hint">默认 25565 (1~65535)</span>
+              <input type="number" id="mc_je_port" required min="1" max="65535" aria-describedby="mc_je_port-hint" data-error="mc_je_port-err">
+              <div id="mc_je_port-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 端口必须在 1 到 65535 之间。</div>
+            </div>
+            <div class="field">
+              <label for="mc_je_username">机器人用户名</label>
+              <span id="mc_je_username-hint" class="hint">白名单服务器需先添加此 ID</span>
+              <input type="text" id="mc_je_username" required aria-describedby="mc_je_username-hint" data-error="mc_je_username-err">
+              <div id="mc_je_username-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入机器人用户名。</div>
+            </div>
+            <div class="field">
+              <label for="mc_je_auth">验证方式</label>
+              <span id="mc_je_auth-hint" class="hint">离线服选 offline；正版服选 microsoft</span>
+              <select id="mc_je_auth" aria-describedby="mc_je_auth-hint">
+                <option value="offline">offline（离线/盗版）</option>
+                <option value="microsoft">microsoft（正版登录）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mc_je_version">游戏版本（可选）</label>
+              <span id="mc_je_version-hint" class="hint">留空则自动探测服务器版本，如 1.20.4</span>
+              <input type="text" id="mc_je_version" placeholder="自动探测" aria-describedby="mc_je_version-hint">
+            </div>
+            <div class="field">
+              <label for="mc_je_reconnect_delay">断线重连间隔 (秒)</label>
+              <span id="mc_je_reconnect_delay-hint" class="hint">掉线或被踢后等待重连的秒数</span>
+              <input type="number" id="mc_je_reconnect_delay" step="0.5" min="1" required aria-describedby="mc_je_reconnect_delay-hint" data-error="mc_je_reconnect_delay-err">
+              <div id="mc_je_reconnect_delay-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 重连间隔需大于或等于 1 秒。</div>
+            </div>
+            <div class="field">
+              <label for="mc_je_node_path">Node.js 路径</label>
+              <span id="mc_je_node_path-hint" class="hint">默认 node（已加入 PATH 时无需修改）</span>
+              <input type="text" id="mc_je_node_path" aria-describedby="mc_je_node_path-hint">
+            </div>
+            <div class="field checkbox-row">
+              <label class="checkbox-label" for="mc_je_exclude_self">
+                <input type="checkbox" id="mc_je_exclude_self">
+                <span>#list 查询时排除机器人自身</span>
+              </label>
+            </div>
+            <div class="field checkbox-row">
+              <label class="checkbox-label" for="mc_je_auto_install">
+                <input type="checkbox" id="mc_je_auto_install">
+                <span>缺失 mineflayer 时自动执行 npm install</span>
+              </label>
+            </div>
+            <div class="field checkbox-row">
+              <label class="checkbox-label" for="mc_je_fabric_spoof">
+                <input type="checkbox" id="mc_je_fabric_spoof">
+                <span>伪装 Fabric 客户端与服务端 Mod 通道</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>QQ 机器人端设置</h2>
+        <p class="card-desc">选择 QQ 官方机器人 API（默认，支持群 @ 与单聊）或 OneBot v11</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="qq_adapter">QQ 接入协议</label>
+            <span id="qq_adapter-hint" class="hint">official 使用腾讯开放平台凭据；onebot_v11 对接 NapCat/Lagrange</span>
+            <select id="qq_adapter" aria-describedby="qq_adapter-hint">
+              <option value="official">QQ 官方机器人 API（默认）</option>
+              <option value="onebot_v11">OneBot v11 (NapCat / Lagrange)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="qq-official-section" class="subsection">
+          <h3>QQ 官方机器人 API</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="qq_off_app_id">AppID</label>
+              <span id="qq_off_app_id-hint" class="hint">在 QQ 开放平台「开发设置」获取</span>
+              <input type="text" id="qq_off_app_id" required aria-describedby="qq_off_app_id-hint" data-error="qq_off_app_id-err">
+              <div id="qq_off_app_id-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 启用官方机器人时 AppID 不能为空。</div>
+            </div>
+            <div class="field">
+              <label for="qq_off_app_secret">AppSecret</label>
+              <span id="qq_off_app_secret-hint" class="hint">开放平台机器人密钥</span>
+              <div class="input-with-btn">
+                <input type="password" id="qq_off_app_secret" required aria-describedby="qq_off_app_secret-hint" data-error="qq_off_app_secret-err">
+                <button type="button" class="small toggle-secret" data-target="qq_off_app_secret">显示</button>
+              </div>
+              <div id="qq_off_app_secret-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 启用官方机器人时 AppSecret 不能为空。</div>
+            </div>
+            <div class="field">
+              <label for="qq_off_intents">事件订阅 Intents</label>
+              <span id="qq_off_intents-hint" class="hint">默认 33554432 (1 &lt;&lt; 25) 对应群 @ 与 C2C 私聊</span>
+              <input type="number" id="qq_off_intents" min="1" required aria-describedby="qq_off_intents-hint" data-error="qq_off_intents-err">
+              <div id="qq_off_intents-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入有效的正整数 intents。</div>
+            </div>
+            <div class="field">
+              <label for="qq_off_ttl">被动回复上下文 TTL (秒)</label>
+              <span id="qq_off_ttl-hint" class="hint">官方 msg_id 有效窗口通常为 5 分钟（建议 280）</span>
+              <input type="number" id="qq_off_ttl" min="10" max="600" required aria-describedby="qq_off_ttl-hint" data-error="qq_off_ttl-err">
+              <div id="qq_off_ttl-err" class="error-msg"><span role="img" aria-label="错误">❌</span> TTL 建议在 10 到 600 秒之间。</div>
+            </div>
+            <div class="field checkbox-row">
+              <label class="checkbox-label" for="qq_off_sandbox">
+                <input type="checkbox" id="qq_off_sandbox">
+                <span>启用沙箱测试环境 (sandbox)</span>
+              </label>
+            </div>
+            <div class="field full">
+              <label for="qq_off_group_openids">允许互通的群 group_openid（每行或逗号分隔）</label>
+              <span id="qq_off_group_openids-hint" class="hint">留空则首次收到群 @消息时自动放行并在日志打印 group_openid</span>
+              <textarea id="qq_off_group_openids" aria-describedby="qq_off_group_openids-hint"></textarea>
+            </div>
+            <div class="field full">
+              <label for="qq_off_user_openids">允许互通的私聊 user_openid（每行或逗号分隔）</label>
+              <span id="qq_off_user_openids-hint" class="hint">留空则首次收到私聊时自动放行并在日志打印 user_openid</span>
+              <textarea id="qq_off_user_openids" aria-describedby="qq_off_user_openids-hint"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="qq-onebot-section" class="subsection hidden">
+          <h3>OneBot v11</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="qq_ob_mode">WebSocket 连接模式</label>
+              <span id="qq_ob_mode-hint" class="hint">reverse_ws 等待客户端连入；forward_ws 主动连服务端</span>
+              <select id="qq_ob_mode" aria-describedby="qq_ob_mode-hint">
+                <option value="reverse_ws">reverse_ws（反向 WS 服务端）</option>
+                <option value="forward_ws">forward_ws（正向 WS 客户端）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qq_ob_token">Access Token（可选）</label>
+              <span id="qq_ob_token-hint" class="hint">须与 NapCat / Lagrange 配置保持一致</span>
+              <div class="input-with-btn">
+                <input type="password" id="qq_ob_token" aria-describedby="qq_ob_token-hint">
+                <button type="button" class="small toggle-secret" data-target="qq_ob_token">显示</button>
+              </div>
+            </div>
+            <div class="field ob-reverse">
+              <label for="qq_ob_host">反向 WS 监听地址</label>
+              <span id="qq_ob_host-hint" class="hint">默认 0.0.0.0</span>
+              <input type="text" id="qq_ob_host" aria-describedby="qq_ob_host-hint">
+            </div>
+            <div class="field ob-reverse">
+              <label for="qq_ob_port">反向 WS 端口</label>
+              <span id="qq_ob_port-hint" class="hint">默认 8080 (1~65535)</span>
+              <input type="number" id="qq_ob_port" min="1" max="65535" aria-describedby="qq_ob_port-hint" data-error="qq_ob_port-err">
+              <div id="qq_ob_port-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 端口必须在 1 到 65535 之间。</div>
+            </div>
+            <div class="field ob-reverse">
+              <label for="qq_ob_path">反向 WS 路径</label>
+              <span id="qq_ob_path-hint" class="hint">例如 /onebot/v11/ws</span>
+              <input type="text" id="qq_ob_path" aria-describedby="qq_ob_path-hint">
+            </div>
+            <div class="field ob-forward hidden">
+              <label for="qq_ob_ws_url">正向 WS 地址</label>
+              <span id="qq_ob_ws_url-hint" class="hint">例如 ws://127.0.0.1:3001</span>
+              <input type="text" id="qq_ob_ws_url" aria-describedby="qq_ob_ws_url-hint">
+            </div>
+            <div class="field ob-forward hidden">
+              <label for="qq_ob_reconnect">重连间隔 (秒)</label>
+              <span id="qq_ob_reconnect-hint" class="hint">正向 WS 断线重连间隔</span>
+              <input type="number" id="qq_ob_reconnect" step="0.5" min="1" aria-describedby="qq_ob_reconnect-hint" data-error="qq_ob_reconnect-err">
+              <div id="qq_ob_reconnect-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 重连间隔需大于或等于 1 秒。</div>
+            </div>
+            <div class="field full">
+              <label for="qq_ob_group_ids">允许互通的 QQ 群号（每行或逗号分隔）</label>
+              <span id="qq_ob_group_ids-hint" class="hint">如 123456789；无需群聊可留空</span>
+              <textarea id="qq_ob_group_ids" aria-describedby="qq_ob_group_ids-hint"></textarea>
+            </div>
+            <div class="field full">
+              <label for="qq_ob_user_ids">允许互通的私聊 QQ 号（每行或逗号分隔）</label>
+              <span id="qq_ob_user_ids-hint" class="hint">如 987654321；无需私聊可留空</span>
+              <textarea id="qq_ob_user_ids" aria-describedby="qq_ob_user_ids-hint"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>桥接格式、WebUI 与日志</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="br_mc_fmt">MC → QQ 消息模板</label>
+            <span id="br_mc_fmt-hint" class="hint">可用占位符: {sender}, {message}</span>
+            <input type="text" id="br_mc_fmt" required aria-describedby="br_mc_fmt-hint" data-error="br_mc_fmt-err">
+            <div id="br_mc_fmt-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入转发格式模板。</div>
+          </div>
+          <div class="field">
+            <label for="br_qq_fmt">QQ → MC 消息模板</label>
+            <span id="br_qq_fmt-hint" class="hint">可用占位符: {sender}, {message}</span>
+            <input type="text" id="br_qq_fmt" required aria-describedby="br_qq_fmt-hint" data-error="br_qq_fmt-err">
+            <div id="br_qq_fmt-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入转发格式模板。</div>
+          </div>
+          <div class="field">
+            <label for="br_sys_prefix">系统广播前缀</label>
+            <span id="br_sys_prefix-hint" class="hint">命令行与 WebUI 广播附带的前缀</span>
+            <input type="text" id="br_sys_prefix" aria-describedby="br_sys_prefix-hint">
+          </div>
+          <div class="field">
+            <label for="br_cmd_prefix">QQ 指令前缀</label>
+            <span id="br_cmd_prefix-hint" class="hint">默认 #（支持 list / status / help）</span>
+            <input type="text" id="br_cmd_prefix" aria-describedby="br_cmd_prefix-hint">
+          </div>
+          <div class="field">
+            <label for="br_ignore_prefixes">忽略前缀（逗号分隔）</label>
+            <span id="br_ignore_prefixes-hint" class="hint">如 / 或 !，匹配开头的消息不转发</span>
+            <input type="text" id="br_ignore_prefixes" placeholder="例如: /, !" aria-describedby="br_ignore_prefixes-hint">
+          </div>
+          <div class="field">
+            <label for="br_max_len">单条最大长度</label>
+            <span id="br_max_len-hint" class="hint">超出后自动截断</span>
+            <input type="number" id="br_max_len" min="20" max="4000" required aria-describedby="br_max_len-hint" data-error="br_max_len-err">
+            <div id="br_max_len-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 最大长度需在 20 到 4000 之间。</div>
+          </div>
+          <div class="field">
+            <label for="br_echo_ttl">防回环缓存 TTL (秒)</label>
+            <span id="br_echo_ttl-hint" class="hint">防止同一消息在 MC 与 QQ 之间循环</span>
+            <input type="number" id="br_echo_ttl" step="0.5" min="0" required aria-describedby="br_echo_ttl-hint" data-error="br_echo_ttl-err">
+            <div id="br_echo_ttl-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入大于或等于 0 的数字。</div>
+          </div>
+          <div class="field">
+            <label for="log_level">日志级别</label>
+            <span id="log_level-hint" class="hint">DEBUG 最详细；INFO 为常规运行日志</span>
+            <select id="log_level" aria-describedby="log_level-hint">
+              <option value="DEBUG">DEBUG</option>
+              <option value="INFO">INFO</option>
+              <option value="WARNING">WARNING</option>
+              <option value="ERROR">ERROR</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="log_file">日志文件路径</label>
+            <span id="log_file-hint" class="hint">留空则仅在控制台输出</span>
+            <input type="text" id="log_file" aria-describedby="log_file-hint">
+          </div>
+          <div class="field">
+            <label for="webui_host">WebUI 监听地址</label>
+            <span id="webui_host-hint" class="hint">修改端口/地址需重启进程生效</span>
+            <input type="text" id="webui_host" required aria-describedby="webui_host-hint" data-error="webui_host-err">
+            <div id="webui_host-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 请输入 WebUI 监听地址。</div>
+          </div>
+          <div class="field">
+            <label for="webui_port">WebUI 端口</label>
+            <span id="webui_port-hint" class="hint">默认 8880 (1~65535)</span>
+            <input type="number" id="webui_port" min="1" max="65535" required aria-describedby="webui_port-hint" data-error="webui_port-err">
+            <div id="webui_port-err" class="error-msg"><span role="img" aria-label="错误">❌</span> 端口必须在 1 到 65535 之间。</div>
+          </div>
+          <div class="field checkbox-row">
+            <label class="checkbox-label" for="webui_enabled">
+              <input type="checkbox" id="webui_enabled">
+              <span>启用 WebUI 网页控制台</span>
+            </label>
+          </div>
+          <div class="field checkbox-row">
+            <label class="checkbox-label" for="webui_open_browser">
+              <input type="checkbox" id="webui_open_browser">
+              <span>启动时自动打开浏览器</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions-bar">
+        <div id="save-toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="actions-btns">
+          <button type="button" id="reload-cfg-btn">重新加载</button>
+          <button type="button" id="save-only-btn">仅保存配置</button>
+          <button type="submit" class="primary" id="save-apply-btn">保存并立即生效</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      const form = document.getElementById("settings-form");
+      const toastEl = document.getElementById("save-toast");
+
+      // Accessible ARIA sync for :user-invalid + live region announcement
+      const announcer = document.createElement("div");
+      announcer.setAttribute("aria-live", "polite");
+      announcer.classList.add("visually-hidden");
+      document.body.append(announcer);
+
+      let announceTimer;
+      let announcedField;
+      const flagged = new WeakSet();
+      const announced = new WeakSet();
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute("aria-describedby") || "")
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+        else el.removeAttribute("aria-describedby");
+      };
+
+      const spokenText = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
+          n.replaceWith(`${n.getAttribute("aria-label")}: `);
+        });
+        return copy.textContent.replace(/\s+/g, " ").trim();
+      };
+
+      const announceError = (el) => {
+        const errEl = document.getElementById(el.dataset.error);
+        if (!errEl) return;
+        const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : "";
+        clearTimeout(announceTimer);
+        announcer.textContent = "";
+        announcedField = el;
+        announceTimer = setTimeout(() => {
+          announcer.textContent = label + spokenText(errEl);
+        }, 400);
+      };
+
+      const syncAria = (el, announce = false) => {
+        if (!el.matches?.("input, select, textarea")) return;
+        const invalid = el.matches(":user-invalid") || el.classList.contains("user-invalid-fallback");
+        if (invalid) {
+          if (announce && !announced.has(el)) {
+            announceError(el);
+            announced.add(el);
+          }
+          el.setAttribute("aria-invalid", "true");
+          linkError(el, true);
+          flagged.add(el);
+        } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+          el.setAttribute("aria-invalid", "false");
+          linkError(el, false);
+          flagged.delete(el);
+          announced.delete(el);
+          if (announcedField === el) {
+            clearTimeout(announceTimer);
+            announcer.textContent = "";
+          }
+        }
+      };
+
+      // Fallback for browsers without native :user-invalid
+      if (!CSS.supports("selector(:user-invalid)")) {
+        const dirtyState = new WeakMap();
+        const updateFallback = (el) => {
+          const isValid = el.validity.valid;
+          el.classList.toggle("user-invalid-fallback", !isValid);
+          syncAria(el, !isValid);
+        };
+        const handleFallback = (event) => {
+          const el = event.target;
+          if (!el.checkValidity) return;
+          if (event.type === "invalid") {
+            dirtyState.set(el, { hasInteracted: true, hasBlurred: true });
+            updateFallback(el);
+            return;
+          }
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          if (event.type === "input" || event.type === "change") {
+            st.hasInteracted = true;
+            dirtyState.set(el, st);
+            if (st.hasBlurred) updateFallback(el);
+          } else if (event.type === "blur") {
+            st.hasBlurred = true;
+            dirtyState.set(el, st);
+            if (st.hasInteracted) updateFallback(el);
+          }
+        };
+        form.addEventListener("blur", handleFallback, true);
+        form.addEventListener("input", handleFallback);
+        form.addEventListener("change", handleFallback);
+        form.addEventListener("invalid", handleFallback, true);
+      }
+
+      form.querySelectorAll("input, select, textarea").forEach((el) => syncAria(el));
+      form.addEventListener("blur", (e) => syncAria(e.target, true), true);
+      form.addEventListener("input", (e) => {
+        if (e.target.hasAttribute("aria-invalid")) syncAria(e.target);
+      });
+      form.addEventListener("change", (e) => syncAria(e.target, true), true);
+      form.addEventListener("invalid", (e) => {
+        announced.add(e.target);
+        syncAria(e.target);
+      }, true);
+
+      const el = (id) => document.getElementById(id);
+
+      const showToast = (msg, ok = true) => {
+        toastEl.textContent = msg;
+        toastEl.className = `toast ${ok ? "ok" : "err"}`;
+      };
+
+      const parseList = (text, asInt = false) => {
+        const items = String(text || "")
+          .split(/[\r\n,，]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!asInt) return items;
+        return items.map((s) => (/^\d+$/.test(s) ? Number(s) : s));
+      };
+
+      const formatList = (arr) => (Array.isArray(arr) ? arr.join("\n") : "");
+
+      const syncConditionalSections = () => {
+        const mcMode = el("mc_mode").value;
+        el("mc-be-section").classList.toggle("hidden", mcMode !== "be");
+        el("mc-je-section").classList.toggle("hidden", mcMode !== "je");
+        el("mc_be_host").required = mcMode === "be";
+        el("mc_be_port").required = mcMode === "be";
+        el("mc_je_host").required = mcMode === "je";
+        el("mc_je_port").required = mcMode === "je";
+        el("mc_je_username").required = mcMode === "je";
+
+        const qqAdapter = el("qq_adapter").value;
+        el("qq-official-section").classList.toggle("hidden", qqAdapter !== "official");
+        el("qq-onebot-section").classList.toggle("hidden", qqAdapter !== "onebot_v11");
+        el("qq_off_app_id").required = qqAdapter === "official";
+        el("qq_off_app_secret").required = qqAdapter === "official";
+
+        const obMode = el("qq_ob_mode").value;
+        document.querySelectorAll(".ob-reverse").forEach((n) => n.classList.toggle("hidden", obMode !== "reverse_ws"));
+        document.querySelectorAll(".ob-forward").forEach((n) => n.classList.toggle("hidden", obMode !== "forward_ws"));
+      };
+
+      el("mc_mode").addEventListener("change", syncConditionalSections);
+      el("qq_adapter").addEventListener("change", syncConditionalSections);
+      el("qq_ob_mode").addEventListener("change", syncConditionalSections);
+
+      document.querySelectorAll(".toggle-secret").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = el(btn.dataset.target);
+          if (!target) return;
+          const hidden = target.type === "password";
+          target.type = hidden ? "text" : "password";
+          btn.textContent = hidden ? "隐藏" : "显示";
+        });
+      });
+
+      const fillForm = (cfg) => {
+        const mc = cfg.mc || {};
+        const be = mc.be || {};
+        const je = mc.je || {};
+        const qq = cfg.qq || {};
+        const off = qq.official || {};
+        const ob = qq.onebot_v11 || {};
+        const br = cfg.bridge || {};
+        const lg = cfg.logging || {};
+        const wu = cfg.webui || {};
+
+        el("mc_mode").value = mc.mode || "be";
+        el("mc_be_host").value = be.host ?? "0.0.0.0";
+        el("mc_be_port").value = be.port ?? 8800;
+        el("mc_be_send_mode").value = be.send_mode || "me";
+        el("mc_be_server_name").value = be.server_name ?? "EnderLink";
+        el("mc_be_handshake_delay").value = be.handshake_delay ?? 1.0;
+        el("mc_be_command_timeout").value = be.command_timeout ?? 10.0;
+        el("mc_be_notify_on_connect").checked = Boolean(be.notify_on_connect ?? true);
+
+        el("mc_je_host").value = je.host ?? "127.0.0.1";
+        el("mc_je_port").value = je.port ?? 25565;
+        el("mc_je_username").value = je.username ?? "EnderLinkBot";
+        el("mc_je_auth").value = je.auth || "offline";
+        el("mc_je_version").value = je.version ?? "";
+        el("mc_je_reconnect_delay").value = je.reconnect_delay ?? 5.0;
+        el("mc_je_node_path").value = je.node_path ?? "node";
+        el("mc_je_exclude_self").checked = Boolean(je.exclude_self_from_list ?? true);
+        el("mc_je_auto_install").checked = Boolean(je.auto_install ?? true);
+        el("mc_je_fabric_spoof").checked = Boolean(je.fabric_spoof ?? true);
+
+        el("qq_adapter").value = qq.adapter || "official";
+        el("qq_off_app_id").value = off.app_id ?? "";
+        el("qq_off_app_secret").value = off.app_secret ?? "";
+        el("qq_off_intents").value = off.intents ?? 33554432;
+        el("qq_off_ttl").value = off.passive_reply_ttl ?? 280;
+        el("qq_off_sandbox").checked = Boolean(off.sandbox ?? false);
+        el("qq_off_group_openids").value = formatList(off.group_openids);
+        el("qq_off_user_openids").value = formatList(off.user_openids);
+
+        el("qq_ob_mode").value = ob.mode || "reverse_ws";
+        el("qq_ob_token").value = ob.access_token ?? "";
+        el("qq_ob_host").value = ob.host ?? "0.0.0.0";
+        el("qq_ob_port").value = ob.port ?? 8080;
+        el("qq_ob_path").value = ob.path ?? "/onebot/v11/ws";
+        el("qq_ob_ws_url").value = ob.ws_url ?? "ws://127.0.0.1:3001";
+        el("qq_ob_reconnect").value = ob.reconnect_delay ?? 5.0;
+        el("qq_ob_group_ids").value = formatList(ob.group_ids);
+        el("qq_ob_user_ids").value = formatList(ob.user_ids);
+
+        el("br_mc_fmt").value = br.mc_to_qq_format ?? "[MC] <{sender}> {message}";
+        el("br_qq_fmt").value = br.qq_to_mc_format ?? "[QQ] <{sender}> {message}";
+        el("br_sys_prefix").value = br.system_prefix ?? "[系统]";
+        el("br_cmd_prefix").value = br.command_prefix ?? "#";
+        el("br_ignore_prefixes").value = (br.ignore_prefixes || []).join(", ");
+        el("br_max_len").value = br.max_message_length ?? 500;
+        el("br_echo_ttl").value = br.echo_guard_ttl ?? 10.0;
+
+        el("log_level").value = lg.level || "INFO";
+        el("log_file").value = lg.file ?? "logs/enderlink.log";
+
+        el("webui_enabled").checked = Boolean(wu.enabled ?? true);
+        el("webui_host").value = wu.host ?? "127.0.0.1";
+        el("webui_port").value = wu.port ?? 8880;
+        el("webui_open_browser").checked = Boolean(wu.open_browser ?? false);
+
+        syncConditionalSections();
+      };
+
+      const collectConfig = () => ({
+        mc: {
+          mode: el("mc_mode").value,
+          be: {
+            host: el("mc_be_host").value.trim(),
+            port: Number(el("mc_be_port").value),
+            send_mode: el("mc_be_send_mode").value,
+            handshake_delay: Number(el("mc_be_handshake_delay").value),
+            command_timeout: Number(el("mc_be_command_timeout").value),
+            notify_on_connect: el("mc_be_notify_on_connect").checked,
+            server_name: el("mc_be_server_name").value.trim(),
+          },
+          je: {
+            host: el("mc_je_host").value.trim(),
+            port: Number(el("mc_je_port").value),
+            username: el("mc_je_username").value.trim(),
+            auth: el("mc_je_auth").value,
+            version: el("mc_je_version").value.trim(),
+            reconnect_delay: Number(el("mc_je_reconnect_delay").value),
+            exclude_self_from_list: el("mc_je_exclude_self").checked,
+            auto_install: el("mc_je_auto_install").checked,
+            fabric_spoof: el("mc_je_fabric_spoof").checked,
+            node_path: el("mc_je_node_path").value.trim() || "node",
+          },
+        },
+        qq: {
+          adapter: el("qq_adapter").value,
+          onebot_v11: {
+            mode: el("qq_ob_mode").value,
+            host: el("qq_ob_host").value.trim(),
+            port: Number(el("qq_ob_port").value),
+            path: el("qq_ob_path").value.trim(),
+            ws_url: el("qq_ob_ws_url").value.trim(),
+            access_token: el("qq_ob_token").value,
+            group_ids: parseList(el("qq_ob_group_ids").value, true),
+            user_ids: parseList(el("qq_ob_user_ids").value, true),
+            reconnect_delay: Number(el("qq_ob_reconnect").value),
+          },
+          official: {
+            app_id: el("qq_off_app_id").value.trim(),
+            app_secret: el("qq_off_app_secret").value.trim(),
+            sandbox: el("qq_off_sandbox").checked,
+            group_openids: parseList(el("qq_off_group_openids").value, false),
+            user_openids: parseList(el("qq_off_user_openids").value, false),
+            intents: Number(el("qq_off_intents").value),
+            passive_reply_ttl: Number(el("qq_off_ttl").value),
+          },
+        },
+        bridge: {
+          mc_to_qq_format: el("br_mc_fmt").value,
+          qq_to_mc_format: el("br_qq_fmt").value,
+          system_prefix: el("br_sys_prefix").value,
+          command_prefix: el("br_cmd_prefix").value,
+          ignore_prefixes: parseList(el("br_ignore_prefixes").value, false),
+          max_message_length: Number(el("br_max_len").value),
+          echo_guard_ttl: Number(el("br_echo_ttl").value),
+        },
+        logging: {
+          level: el("log_level").value,
+          file: el("log_file").value.trim(),
+        },
+        webui: {
+          enabled: el("webui_enabled").checked,
+          host: el("webui_host").value.trim(),
+          port: Number(el("webui_port").value),
+          open_browser: el("webui_open_browser").checked,
+        },
+      });
+
+      const loadConfigFromServer = async () => {
+        try {
+          const resp = await fetch("/api/config");
+          const data = await resp.json();
+          if (!data.ok) throw new Error(data.error || "加载配置失败");
+          fillForm(data.config);
+          showToast("配置已加载", true);
+        } catch (err) {
+          showToast(`加载失败: ${err.message}`, false);
+        }
+      };
+
+      const saveConfigToServer = async (applyNow) => {
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          showToast("请先修正标红的配置项", false);
+          return;
+        }
+        try {
+          const resp = await fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ config: collectConfig(), apply: applyNow }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.error || "保存失败");
+          showToast(applyNow ? "已保存并触发热重载生效" : "配置已保存到 config.yaml", true);
+          setTimeout(refreshStatus, 600);
+        } catch (err) {
+          showToast(`保存失败: ${err.message}`, false);
+        }
+      };
+
+      const formatUptime = (secs) => {
+        const s = Math.max(0, Number(secs || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return `${h}h ${m}m ${r}s`;
+      };
+
+      const refreshStatus = async () => {
+        try {
+          const resp = await fetch("/api/status");
+          const data = await resp.json();
+          if (!data.ok) return;
+
+          const mc = data.mc || {};
+          const qq = data.qq || {};
+          el("mc-name").textContent = mc.name || "-";
+          el("mc-detail").textContent = mc.detail || "";
+          el("mc-badge").textContent = mc.connected ? "已连接" : "未连接";
+          el("mc-badge").className = `badge ${mc.connected ? "badge-ok" : "badge-warn"}`;
+
+          el("qq-name").textContent = qq.name || "-";
+          el("qq-detail").textContent = qq.detail || "";
+          el("qq-badge").textContent = qq.connected ? "已连接" : "未连接";
+          el("qq-badge").className = `badge ${qq.connected ? "badge-ok" : "badge-warn"}`;
+
+          el("uptime-val").textContent = formatUptime(data.uptime_seconds);
+          el("counts-val").textContent = `MC→QQ: ${data.mc_to_qq_count || 0} | QQ→MC: ${data.qq_to_mc_count || 0}`;
+        } catch (_) {}
+      };
+
+      const sendBroadcast = async () => {
+        const input = el("broadcast-input");
+        const btn = el("broadcast-btn");
+        const statusEl = el("broadcast-status");
+        const msg = input.value.trim();
+        if (!msg) {
+          statusEl.textContent = "请输入要广播的内容";
+          statusEl.className = "toast err";
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "发送中...";
+        try {
+          const resp = await fetch("/api/broadcast", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: msg }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.error || "发送失败");
+
+          if (!data.mc && !data.qq) {
+            const errMsg = "未送达：MC 未连接，且 QQ 无可用目标或被动回复窗口已过期（请先在 QQ 给机器人发一条消息或检查 passive_reply_ttl）";
+            statusEl.textContent = errMsg;
+            statusEl.className = "toast err";
+            showToast(errMsg, false);
+          } else {
+            input.value = "";
+            const okMsg = `广播结果：MC ${data.mc ? "已发送" : "未连接"} | QQ ${data.qq ? "已发送" : "未送达"}`;
+            statusEl.textContent = okMsg;
+            statusEl.className = "toast ok";
+            showToast(okMsg, true);
+          }
+        } catch (err) {
+          statusEl.textContent = `广播失败: ${err.message}`;
+          statusEl.className = "toast err";
+          showToast(`广播失败: ${err.message}`, false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "发送广播";
+        }
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveConfigToServer(true);
+      });
+      el("save-only-btn").addEventListener("click", () => saveConfigToServer(false));
+      el("reload-cfg-btn").addEventListener("click", loadConfigFromServer);
+      el("refresh-status-btn").addEventListener("click", refreshStatus);
+      el("broadcast-btn").addEventListener("click", sendBroadcast);
+      el("broadcast-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          sendBroadcast();
+        }
+      });
+
+      loadConfigFromServer();
+      refreshStatus();
+      setInterval(refreshStatus, 3000);
+    })();
+  </script>
+</body>
+</html>

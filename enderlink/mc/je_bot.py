@@ -74,19 +74,34 @@ class MCJEAdapter(BaseMCAdapter):
                 "auth": self.config.auth,
                 "version": self.config.version,
                 "reconnectDelay": self.config.reconnect_delay,
+                "fabricSpoof": self.config.fabric_spoof,
             }
         )
         logger.info("MCJE 机器人子进程已启动，目标服务器 %s:%s", self.config.host, self.config.port)
 
-    async def _ensure_dependencies(self) -> None:
-        """Ensure je_bot/node_modules exists or install if auto_install is enabled."""
+    def _missing_dependency_reason(self) -> str | None:
+        """Check whether je_bot npm dependencies are missing or outdated."""
         node_modules = self.bot_dir / "node_modules"
-        if node_modules.is_dir():
+        if not node_modules.is_dir():
+            return "node_modules 不存在"
+        if not (node_modules / "mineflayer").is_dir():
+            return "缺少 mineflayer 依赖"
+        pkg = self.bot_dir / "package.json"
+        lock_marker = node_modules / ".package-lock.json"
+        if pkg.is_file() and lock_marker.is_file():
+            if pkg.stat().st_mtime > lock_marker.stat().st_mtime:
+                return "package.json 已更新"
+        return None
+
+    async def _ensure_dependencies(self) -> None:
+        """Ensure je_bot npm dependencies exist or install if auto_install is enabled."""
+        reason = self._missing_dependency_reason()
+        if reason is None:
             return
 
         if not self.config.auto_install:
             raise RuntimeError(
-                f"未检测到 {node_modules}，请先进入 {self.bot_dir} 目录执行 `npm install`，"
+                f"MCJE 依赖未就绪 ({reason})，请先进入 {self.bot_dir} 目录执行 `npm install`，"
                 "或在 config.yaml 中将 mc.je.auto_install 设为 true。"
             )
 
@@ -94,7 +109,7 @@ class MCJEAdapter(BaseMCAdapter):
         if not npm_exe:
             raise RuntimeError("未找到 npm，请先安装 Node.js 并手动执行 `npm install`。")
 
-        logger.info("正在为 MCJE 机器人自动安装 npm 依赖 (%s)...", self.bot_dir)
+        logger.info("检测到 MCJE 依赖问题 (%s)，正在自动安装 npm 依赖 (%s)...", reason, self.bot_dir)
         proc = await asyncio.create_subprocess_exec(
             npm_exe,
             "install",

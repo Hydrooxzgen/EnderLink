@@ -38,8 +38,10 @@ mc:
     reconnect_delay: 5.0
     # 查询在线玩家列表时是否排除机器人自身
     exclude_self_from_list: true
-    # 若 je_bot/node_modules 缺失，是否自动执行 npm install
-    auto_install: false
+    # 若 je_bot/node_modules 缺失或需要更新，是否自动执行 npm install
+    auto_install: true
+    # 是否伪装为 Fabric 客户端并回传服务端下发的 Mod 通道（用于进入带 Mod 校验的 Fabric 服）
+    fabric_spoof: true
     # Node.js 可执行文件路径
     node_path: "node"
 
@@ -89,6 +91,8 @@ bridge:
   # 消息转发格式模板（可用变量: {sender}, {message}）
   mc_to_qq_format: "[MC] <{sender}> {message}"
   qq_to_mc_format: "[QQ] <{sender}> {message}"
+  # 控制台直接输入广播消息时使用的前缀
+  system_prefix: "[系统]"
   # QQ 群内触发查询指令的前缀（支持 #list / #status / #help）
   command_prefix: "#"
   # 忽略转发的消息前缀列表（如 ["/", "!"] 可避免把游戏内指令或特定前缀转到另一侧）
@@ -103,3 +107,13 @@ logging:
   level: "INFO"
   # 日志文件路径（留空则仅输出到控制台）
   file: "logs/enderlink.log"
+
+webui:
+  # 是否启用网页图形设置界面
+  enabled: true
+  # WebUI 监听地址（仅本机访问建议 127.0.0.1；局域网访问可改为 0.0.0.0）
+  host: "127.0.0.1"
+  # WebUI 端口（访问 http://127.0.0.1:8880）
+  port: 8880
+  # 启动时是否自动打开默认浏览器
+  open_browser: false

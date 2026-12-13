@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Literal
 
@@ -33,7 +33,8 @@ class JEConfig:
     version: str = ""
     reconnect_delay: float = 5.0
     exclude_self_from_list: bool = True
-    auto_install: bool = False
+    auto_install: bool = True
+    fabric_spoof: bool = True
     node_path: str = "node"
 
 
@@ -89,6 +90,7 @@ class BridgeConfig:
 
     mc_to_qq_format: str = "[MC] <{sender}> {message}"
     qq_to_mc_format: str = "[QQ] <{sender}> {message}"
+    system_prefix: str = "[系统]"
     command_prefix: str = "#"
     ignore_prefixes: list[str] = field(default_factory=list)
     max_message_length: int = 500
@@ -104,6 +106,16 @@ class LoggingConfig:
 
 
 @dataclass
+class WebUIConfig:
+    """Built-in HTML configuration WebUI server settings."""
+
+    enabled: bool = True
+    host: str = "127.0.0.1"
+    port: int = 8880
+    open_browser: bool = False
+
+
+@dataclass
 class AppConfig:
     """Root application configuration."""
 
@@ -111,6 +123,7 @@ class AppConfig:
     qq: QQConfig = field(default_factory=QQConfig)
     bridge: BridgeConfig = field(default_factory=BridgeConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
+    webui: WebUIConfig = field(default_factory=WebUIConfig)
 
 
 def _merge_dataclass(cls: type[Any], data: dict[str, Any] | None) -> Any:
@@ -122,17 +135,10 @@ def _merge_dataclass(cls: type[Any], data: dict[str, Any] | None) -> Any:
     return cls(**kwargs)
 
 
-def load_config(path: str | Path) -> AppConfig:
-    """Load and validate an AppConfig from a YAML file."""
-    cfg_path = Path(path)
-    if not cfg_path.is_file():
-        raise FileNotFoundError(f"配置文件不存在: {cfg_path}")
-
-    with cfg_path.open("r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f) or {}
-
+def config_from_dict(raw: dict[str, Any]) -> AppConfig:
+    """Validate and construct an AppConfig from a plain mapping."""
     if not isinstance(raw, dict):
-        raise ValueError("配置文件根节点必须是 YAML 映射 (dict)")
+        raise ValueError("配置根节点必须是映射 (dict)")
 
     mc_raw = raw.get("mc") or {}
     qq_raw = raw.get("qq") or {}
@@ -149,6 +155,7 @@ def load_config(path: str | Path) -> AppConfig:
     )
     bridge_cfg = _merge_dataclass(BridgeConfig, raw.get("bridge"))
     logging_cfg = _merge_dataclass(LoggingConfig, raw.get("logging"))
+    webui_cfg = _merge_dataclass(WebUIConfig, raw.get("webui"))
 
     if mc_cfg.mode not in ("be", "je"):
         raise ValueError(f"不支持的 mc.mode: {mc_cfg.mode!r}，可选值为 'be' 或 'je'")
@@ -161,9 +168,46 @@ def load_config(path: str | Path) -> AppConfig:
             f"不支持的 qq.onebot_v11.mode: {qq_cfg.onebot_v11.mode!r}，可选值为 'reverse_ws' 或 'forward_ws'"
         )
 
+    for label, port_val in (
+        ("mc.be.port", mc_cfg.be.port),
+        ("mc.je.port", mc_cfg.je.port),
+        ("qq.onebot_v11.port", qq_cfg.onebot_v11.port),
+        ("webui.port", webui_cfg.port),
+    ):
+        port_int = int(port_val)
+        if not (1 <= port_int <= 65535):
+            raise ValueError(f"{label} 必须在 1~65535 之间，当前为 {port_val}")
+
     return AppConfig(
         mc=mc_cfg,
         qq=qq_cfg,
         bridge=bridge_cfg,
         logging=logging_cfg,
+        webui=webui_cfg,
     )
+
+
+def config_to_dict(cfg: AppConfig) -> dict[str, Any]:
+    """Serialize an AppConfig instance to a plain nested dictionary."""
+    return asdict(cfg)
+
+
+def load_config(path: str | Path) -> AppConfig:
+    """Load and validate an AppConfig from a YAML file."""
+    cfg_path = Path(path)
+    if not cfg_path.is_file():
+        raise FileNotFoundError(f"配置文件不存在: {cfg_path}")
+
+    with cfg_path.open("r", encoding="utf-8") as f:
+        raw = yaml.safe_load(f) or {}
+
+    return config_from_dict(raw)
+
+
+def save_config(cfg: AppConfig, path: str | Path) -> None:
+    """Persist an AppConfig instance to a YAML file in UTF-8."""
+    cfg_path = Path(path)
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    data = config_to_dict(cfg)
+    with cfg_path.open("w", encoding="utf-8") as f:
+        yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)

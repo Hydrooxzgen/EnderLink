@@ -224,6 +224,7 @@ __marimo__/
 
 # EnderLink local files
 config.yaml
+nicknames.json
 logs/
 je_bot/node_modules/
 

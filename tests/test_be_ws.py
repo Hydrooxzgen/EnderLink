@@ -97,7 +97,7 @@ async def test_mcbe_adapter_end_to_end() -> None:
             cmd_raw = await asyncio.wait_for(client.recv(), timeout=2.0)
             cmd_pkt = json.loads(cmd_raw)
             assert cmd_pkt["header"]["messagePurpose"] == "commandRequest"
-            assert cmd_pkt["body"]["commandLine"] == "me [QQ] <Alice> hi mc"
+            assert cmd_pkt["body"]["commandLine"] == "me §r[QQ] <Alice> hi mc"
 
             # Query online players via /list
             players_task = asyncio.create_task(adapter.get_players())

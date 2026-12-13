@@ -8,6 +8,7 @@ import time
 from enderlink.config import BridgeConfig
 from enderlink.mc.base import BaseMCAdapter
 from enderlink.models import ChatMessage
+from enderlink.nicknames import NicknameStore
 from enderlink.qq.base import BaseQQAdapter
 
 logger = logging.getLogger("enderlink.bridge")
@@ -57,10 +58,12 @@ class EnderLinkBridge:
         mc_adapter: BaseMCAdapter,
         qq_adapter: BaseQQAdapter,
         config: BridgeConfig,
+        nickname_store: NicknameStore | None = None,
     ) -> None:
         self.mc_adapter = mc_adapter
         self.qq_adapter = qq_adapter
         self.config = config
+        self.nickname_store = nickname_store
         self._echo_guard = EchoGuard(ttl=config.echo_guard_ttl)
 
         self.start_time = time.monotonic()
@@ -108,7 +111,7 @@ class EnderLinkBridge:
             self.mc_to_qq_count += 1
             logger.info("[MC -> QQ] %s: %s", msg.sender, text)
         else:
-            logger.debug("MC -> QQ 发送未成功（QQ 端可能尚未连接）")
+            logger.warning("MC -> QQ 未送达（收到 %s 的消息，但 QQ 无可用目标或被动回复窗口已过期）", msg.sender)
 
     async def on_qq_message(self, msg: ChatMessage) -> None:
         """Handle an incoming QQ group message: execute built-in commands or forward to MC."""
@@ -120,6 +123,11 @@ class EnderLinkBridge:
         if prefix and content.startswith(prefix):
             cmd_body = content[len(prefix) :].strip()
             cmd_name = cmd_body.split()[0].lower() if cmd_body else ""
+            if cmd_name == "nick":
+                arg = cmd_body[len(cmd_name) :].strip()
+                reply = self._handle_nick_command(msg, arg)
+                await self.qq_adapter.reply(msg, reply)
+                return
             if cmd_name in ("list", "status", "help"):
                 reply = await self._handle_command(cmd_name)
                 await self.qq_adapter.reply(msg, reply)
@@ -128,16 +136,64 @@ class EnderLinkBridge:
         if self._is_ignored(content):
             return
 
+        display_sender = self._resolve_qq_sender(msg)
         text = self._truncate(content)
-        formatted = self.config.qq_to_mc_format.format(sender=msg.sender, message=text)
+        formatted = self.config.qq_to_mc_format.format(sender=display_sender, message=text)
         self._echo_guard.record(formatted)
 
         sent = await self.mc_adapter.send_message(formatted)
         if sent:
             self.qq_to_mc_count += 1
-            logger.info("[QQ -> MC] %s: %s", msg.sender, text)
+            logger.info("[QQ -> MC] %s: %s", display_sender, text)
         else:
-            logger.debug("QQ -> MC 发送未成功（MC 端可能尚未连接）")
+            logger.warning("QQ -> MC 未送达（MC 端尚未连接或机器人尚未进入世界）")
+
+    def _resolve_qq_sender(self, msg: ChatMessage) -> str:
+        if self.nickname_store is not None and msg.user_id:
+            bound = self.nickname_store.get(msg.user_id)
+            if bound:
+                return bound
+        return msg.sender
+
+    def _handle_nick_command(self, msg: ChatMessage, arg: str) -> str:
+        prefix = self.config.command_prefix
+        if not msg.user_id:
+            return "[EnderLink] 无法识别你的用户 ID，无法绑定昵称。"
+        if self.nickname_store is None:
+            return "[EnderLink] 当前未启用昵称持久化存储。"
+        if not arg:
+            current = self.nickname_store.get(msg.user_id)
+            cur_text = current if current else f"未绑定（默认显示: {msg.sender}）"
+            return (
+                f"[EnderLink] 当前昵称: {cur_text}\n"
+                f"绑定/修改: {prefix}nick <新昵称>\n"
+                f"清除绑定: {prefix}nick reset"
+            )
+        if arg.lower() in ("reset", "clear"):
+            removed = self.nickname_store.delete(msg.user_id)
+            if removed:
+                return f"[EnderLink] 已清除自定义昵称，恢复默认显示 ({msg.sender})。"
+            return "[EnderLink] 你当前尚未绑定自定义昵称。"
+        try:
+            saved = self.nickname_store.set(msg.user_id, arg)
+        except ValueError as exc:
+            return f"[EnderLink] 设置昵称失败: {exc}"
+        return f"[EnderLink] 昵称已绑定为: {saved}"
+
+    async def send_system_message(self, text: str) -> tuple[bool, bool]:
+        """Broadcast a console system message to both MC and QQ with system_prefix."""
+        content = text.strip()
+        if not content:
+            return False, False
+
+        truncated = self._truncate(content)
+        prefix = self.config.system_prefix.strip()
+        formatted = f"{prefix} {truncated}".strip() if prefix else truncated
+
+        self._echo_guard.record(formatted)
+        mc_ok = await self.mc_adapter.send_message(formatted)
+        qq_ok = await self.qq_adapter.broadcast(formatted)
+        return mc_ok, qq_ok
 
     async def _handle_command(self, cmd_name: str) -> str:
         """Execute a built-in QQ group command and return the reply string."""
@@ -170,5 +226,6 @@ class EnderLinkBridge:
             f"[EnderLink 指令帮助]\n"
             f"{prefix}list - 查看 MC 在线玩家\n"
             f"{prefix}status - 查看桥接运行状态\n"
+            f"{prefix}nick <昵称> - 绑定/修改你在游戏中的显示昵称\n"
             f"{prefix}help - 显示本帮助信息"
         )
